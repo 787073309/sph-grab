@@ -1,0 +1,21 @@
+# 依赖与构建产物
+__pycache__/
+*.pyc
+
+# 工作目录与临时产物 (快照/捕获/成品)
+sph-grab-work/
+work/
+*.bin
+*.idx
+*.mp4
+capture.log
+merged_header.bin
+
+# 环境与系统文件
+.env*
+.DS_Store
+Thumbs.db
+
+# AI 本地配置
+.claude/
+.rune/
