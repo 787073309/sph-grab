@@ -35,6 +35,16 @@
 - 可选（捕获密文用）：`pip install mitmproxy`
 - 可选（验证用）：ffmpeg/ffprobe（不加也能跑，只是少了时长校验）
 
+## 安装为 Claude Code skill
+
+本仓库自带 `SKILL.md`，可注册为 Claude Code 技能，之后对话里说「用 sph-grab 抓回放」即可走引导式流程：
+
+```powershell
+git clone https://github.com/787073309/sph-grab.git "$env:USERPROFILE\.claude\skills\sph-grab"
+```
+
+重启 Claude Code 即生效（用户级技能，对所有项目可用）。
+
 ## 快速上手：一条龙流程
 
 三个准备动作，然后两条命令。
