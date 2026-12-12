@@ -8,6 +8,7 @@
 import ctypes
 import ctypes.wintypes as wt
 import os
+import struct
 import subprocess
 import time
 
@@ -17,6 +18,9 @@ MEM_COMMIT = 0x1000
 # 可读保护位: READONLY/READWRITE/EXECUTE_READ/EXECUTE_READWRITE/WRITECOPY
 PAGE_READABLE = {0x02, 0x04, 0x08, 0x20, 0x40, 0x80}
 MAX_REGION = 0x10000000  # 跳过 >256MB 的单 region (通常是映射文件)
+
+# 真实解密头的 mvhd box 指纹: size=0x6c + 'mvhd' (空闲进程 JS 残留的裸 mvhd 不匹配)
+MVHD_NEEDLE = b"\x00\x00\x00\x6c\x6d\x76\x68\x64"
 
 k32 = ctypes.windll.kernel32
 
@@ -79,7 +83,9 @@ def iter_regions(h):
 
 
 def has_mvhd(pid, min_total=50 * 1024 * 1024):
-    """检查进程内存是否含 mvhd (播放器已加载视频索引)。返回 (bool, total_mb)。"""
+    """检查进程内存是否含真实解密头的 mvhd box 指纹
+    (size=0x6c + mvhd, 空闲进程的 JS 残留裸 mvhd 不匹配)。
+    返回 (bool, total_mb)。"""
     h = open_process(pid)
     if not h:
         return False, 0
@@ -87,9 +93,9 @@ def has_mvhd(pid, min_total=50 * 1024 * 1024):
         total = 0
         for _, data in iter_regions(h):
             total += len(data)
-            if b"mvhd" in data and total > min_total:
+            if MVHD_NEEDLE in data and total > min_total:
                 return True, total >> 20
-        return b"mvhd" in data if total else False, total >> 20
+        return (MVHD_NEEDLE in data) if total else False, total >> 20
     finally:
         k32.CloseHandle(h)
 

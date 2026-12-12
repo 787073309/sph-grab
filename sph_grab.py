@@ -43,7 +43,8 @@ def _ffprobe_duration(path):
 
 def cmd_watch(args):
     from memwatch import watch
-    watch(args.work, interval=args.interval, duration=args.wait, log=_log)
+    watch(args.work, interval=args.interval,
+          duration=None if args.wait == 0 else abs(args.wait), log=_log)
 
 
 def cmd_snap(args):
@@ -115,9 +116,11 @@ def cmd_auto(args):
             _log("work/capture/ 无密文文件。请先启动 mitmdump 捕获下载流量, "
                  "或用 --cipher 直接指定密文路径")
             return 1
-    if args.wait > 0:
-        _log(f"进入监控 ({args.wait}s 内播放回放即可) ...")
-        watch(args.work, interval=args.interval, duration=args.wait, log=_log)
+    if args.wait != 0:
+        wait_desc = "无限等待" if args.wait < 0 else f"{args.wait:g}s 内"
+        _log(f"进入监控 ({wait_desc}播放回放即可) ...")
+        watch(args.work, interval=args.interval,
+              duration=None if args.wait < 0 else args.wait, log=_log)
     return cmd_build(args)
 
 
@@ -130,7 +133,8 @@ def main():
     ap.add_argument("--duration", type=float, help="预期时长(秒), 用于指纹匹配与验证")
     ap.add_argument("--pid", type=int, help="snap 模式: 目标进程 pid")
     ap.add_argument("--interval", type=float, default=5.0, help="watch 轮询间隔秒")
-    ap.add_argument("--wait", type=float, default=600, help="watch/auto 最长等待秒 (0=无限)")
+    ap.add_argument("--wait", type=float, default=600,
+                    help="watch/auto 最长等待秒 (0 或负数=无限等待)")
     args = ap.parse_args()
     os.makedirs(args.work, exist_ok=True)
     if args.mode == "watch":
